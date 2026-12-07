@@ -1,6 +1,7 @@
 import "server-only";
 import { invalidateDirectoryCache } from "./directory";
 import { isHttpUrl, parseMetadata, ProjectRecord, projectSource } from "./models";
+import { isBioRSPPreprint } from "./public-portfolio";
 import { getRedisClient } from "./redis";
 
 type JsonRecord = Record<string, unknown>;
@@ -79,14 +80,19 @@ export function normalizeOrcidWorks(value: unknown, orcidId: string): Normalized
         ? work["short-description"].trim() || journal
         : journal;
     const year = nestedString(work, ["publication-date", "year", "value"]);
+    const slug = `orcid-${work["put-code"]}`;
+    const target = targetForWork(work, orcidId);
+    if (isBioRSPPreprint(slug, target, title)) {
+      return [];
+    }
     return [
       {
-        slug: `orcid-${work["put-code"]}`,
+        slug,
         title,
         description,
         tags: journal ? [journal] : [],
         year: year && /^\d{4}$/.test(year) ? year : null,
-        target: targetForWork(work, orcidId),
+        target,
       },
     ];
   });

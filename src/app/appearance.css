@@ -146,7 +146,6 @@
   --foreground: var(--inset-color);
   --primary-color: #315546;
   --link-color: var(--primary-color);
-  --accent-ink: var(--link-color);
   --accent-soft: color-mix(in srgb, var(--primary-color) 10%, transparent);
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--link-color) 28%, transparent);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 14%);

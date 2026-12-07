@@ -42,7 +42,7 @@ Serving National Service in Singapore before joining Carnegie Mellon University 
 
 > 2023 – 2025
 
-Developed BioRSP under Prof. Jake Y. Chen to quantify spatial patterns in single-cell gene-expression embeddings and identify potential biomarkers. First author of a 2024 bioRxiv preprint and a 2025 ACM BCB proceedings abstract.
+Developed BioRSP under Prof. Jake Y. Chen to quantify spatial patterns in single-cell gene-expression embeddings and identify potential biomarkers. First author of an ACM BCB 2025 proceedings article.
 
 Presented research at GIW/ISCB-Asia, ICIBM, IEEE-EMBS BHI, ISMB/ECCB, and ACM BCB. Built an explainable protein-localization predictor from amino acid sequences that won the 2025 ISCB Youth Bioinformatics Symposium Student Challenge.
 

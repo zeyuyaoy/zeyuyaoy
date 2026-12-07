@@ -6,9 +6,11 @@ import baseline from "../tests/fixtures/research/baseline.json";
 import { parseEducation, parseExperience } from "../src/lib/profile-content";
 
 const adminHeaders = { "x-admin-key": "research-e2e-local-key" };
+const retiredPreprint = "orcid-162573947";
 const slugs = baseline.entries
   .filter((entry) => entry.key.startsWith("link:"))
-  .map((entry) => entry.key.slice(5));
+  .map((entry) => entry.key.slice(5))
+  .filter((slug) => slug !== retiredPreprint);
 let browserErrors: string[] = [];
 
 test.beforeEach(async ({ page }) => {
@@ -107,6 +109,78 @@ test("every preserved project opens directly inside Research", async ({ page }) 
   }
   await expect(page.getByRole("heading", { name: "Collaborators" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Research outputs" })).toBeVisible();
+});
+
+test("conference outputs link to official sources and omit the retired preprint", async ({
+  page,
+  request,
+}) => {
+  const retired = await request.get(`/research/${retiredPreprint}`, { maxRedirects: 0 });
+  expect(retired.status()).toBe(404);
+  expect(retired.headers().location).toBeUndefined();
+
+  const directory = await request.get("/api/research/directory");
+  expect(directory.ok()).toBe(true);
+  expect(await directory.text()).not.toContain(retiredPreprint);
+  const search = await request.get("/api/research/search?q=biorxiv");
+  expect(search.ok()).toBe(true);
+  expect((await search.json()).results).toEqual([]);
+
+  await page.goto("/?panel=research&project=biorsp-abstracts");
+  const outputs = page.getByRole("heading", { name: "Research outputs" }).locator("..");
+  await expect(
+    outputs.getByRole("link", { name: /ISMB\/ECCB 2025 Abstract Book/ }),
+  ).toHaveAttribute("href", /document\.AbstractsBook\.ISMBECCB\.2025\.pdf#page=929$/);
+  for (const venue of ["ACM BCB 2025", "IEEE BHI 2024", "ICIBM 2024", "GIW / ISCB-Asia 2023"]) {
+    await expect(
+      outputs.getByRole("link", { name: new RegExp(`${venue} Conference Programme`) }),
+    ).toBeVisible();
+  }
+  await page.goto("/?panel=research&project=orcid-199324188");
+  await expect(page.getByRole("link", { name: /Read ACM proceedings article/ })).toHaveAttribute(
+    "href",
+    "https://doi.org/10.1145/3765612.3767793",
+  );
+});
+
+test("descriptive main links appear once in each project detail on desktop and mobile", async ({
+  page,
+}) => {
+  const resources = [
+    ["biorsp-abstracts", "View abstract collection"],
+    ["biorsp-posters", "View poster collection"],
+    ["orcid-199324188", "Read ACM proceedings article"],
+    ["mapexploc", "Watch project video"],
+  ];
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/?panel=research");
+    const dialog = page.getByRole("dialog", { name: "Research", exact: true });
+    await expect(dialog.getByRole("link", { name: /Watch project video/ })).toBeVisible();
+
+    for (const [slug, label] of resources) {
+      const target = baseline.entries.find(({ key }) => key === `link:${slug}`)!.value;
+      await page.goto(`/?panel=research&project=${slug}`);
+      const detail = dialog.getByRole("region", { name: "Research project details" });
+      const primary = detail.getByRole("link", { name: `${label} (opens in a new tab)` });
+      await expect(primary).toBeVisible();
+      await expect(primary).toHaveAttribute("href", target as string);
+      await expect(detail.locator(`a[href="${target}"]`)).toHaveCount(1);
+      await primary.focus();
+      await page.keyboard.press("Tab");
+      await expect(detail.getByRole("button", { name: "Copy link", exact: true })).toBeFocused();
+      await page.keyboard.press("Shift+Tab");
+      await expect(primary).toBeFocused();
+      expect(
+        await dialog
+          .locator("[data-notebook-body]")
+          .evaluate((body) => body.scrollWidth <= body.clientWidth + 1),
+      ).toBe(true);
+      await expect(detail.getByRole("heading", { name: "Research outputs" })).toHaveCount(
+        slug === "biorsp-abstracts" ? 1 : 0,
+      );
+    }
+  }
 });
 
 test("search, filters, details and history preserve archive state", async ({ page }) => {
@@ -787,7 +861,7 @@ test("research pop-up preserves mobile controls and large text", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   const disclosure = page.locator("#collection-biorsp-outputs");
   await disclosure.locator("summary").click();
-  await expect(disclosure.getByRole("link")).toHaveCount(4);
+  await expect(disclosure.getByRole("link")).toHaveCount(3);
 });
 
 test("project and collection sharing use homepage pop-up links", async ({ page }) => {

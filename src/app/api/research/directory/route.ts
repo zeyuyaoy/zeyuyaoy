@@ -3,6 +3,7 @@ import { jsonError, routeError } from "@/lib/research/api";
 import { compareProjectSummaries } from "@/lib/research/archive";
 import { getDirectorySnapshot } from "@/lib/research/directory";
 import { parsePagination, toPublicProject } from "@/lib/research/models";
+import { publicResearchProjects } from "@/lib/research/public-portfolio";
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
       return jsonError("tag must be at most 80 characters", 400);
     }
     const { projects } = await getDirectorySnapshot();
-    const filtered = projects
+    const filtered = publicResearchProjects(projects)
       .filter((project) => !source || project.source === source)
       .filter(
         (project) =>

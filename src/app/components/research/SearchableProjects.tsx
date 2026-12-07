@@ -190,7 +190,6 @@ export default function SearchableProjects({
           active={active}
           onTagSelect={toggleTag}
           onClearFilters={clearFilters}
-          showIntro
         />
         <section className="archive-search" aria-label="Search and browse research">
           <div className="search-field">
@@ -378,7 +377,6 @@ export default function SearchableProjects({
       </section>
       {filtersOpen ? (
         <FilterDrawer
-          open={filtersOpen}
           onClose={() => setFiltersOpen(false)}
           returnFocusRef={filtersReturnFocus}
           state={state}

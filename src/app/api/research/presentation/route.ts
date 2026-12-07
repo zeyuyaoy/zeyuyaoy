@@ -5,6 +5,7 @@ import { getDirectorySnapshot } from "@/lib/research/directory";
 import { toPublicProject } from "@/lib/research/models";
 import { getOrcidWorks } from "@/lib/research/orcid";
 import type { ResearchPresentation } from "@/lib/research/presentation";
+import { publicResearchProjects } from "@/lib/research/public-portfolio";
 import { getRedisUrl } from "@/lib/research/redis";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +20,11 @@ export async function GET() {
   }
   try {
     const snapshot = await getDirectorySnapshot();
+    const projects = publicResearchProjects(snapshot.projects);
+    const publicSlugs = new Set(projects.map(({ slug }) => slug));
     const payload: ResearchPresentation = {
       availability: "ready",
-      projects: snapshot.projects.map((record) => {
+      projects: projects.map((record) => {
         const detail = toPublicProject(record);
         return {
           summary: toProjectSummary(record),
@@ -31,6 +34,7 @@ export async function GET() {
       }),
       collections: snapshot.collections.map((collection) => ({
         ...collection,
+        projects: collection.projects.filter((slug) => publicSlugs.has(slug)),
         photoSet: getPhotoSet(collection.id),
       })),
     };

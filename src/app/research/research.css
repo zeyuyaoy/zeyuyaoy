@@ -27,10 +27,6 @@
   --research-space-4: var(--space-16);
   --research-space-5: var(--space-20);
   --research-space-6: var(--space-24);
-  --research-space-7: 1.75rem;
-  --research-space-8: var(--space-32);
-  --research-space-10: 2.5rem;
-  --research-space-12: var(--space-48);
   --space-panel: var(--panel-padding);
   --entry-gap: var(--section-gap);
   --research-section-gap: var(--section-gap);
@@ -135,29 +131,6 @@
   gap: var(--metadata-gap) var(--content-gap);
 }
 
-.research-scope .site-brand {
-  min-width: 0;
-  display: grid;
-}
-
-.research-scope .site-brand > a {
-  width: fit-content;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-
-.research-scope .site-brand strong {
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-
-.research-scope .site-brand a:hover {
-  color: var(--link-color);
-}
-
 .research-scope .site-header nav {
   display: flex;
   flex: none;
@@ -177,17 +150,6 @@
 
 .research-scope .site-header .icon-button:hover {
   background: var(--accent-soft);
-}
-
-.research-scope .site-brand h1 {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-  margin: 0;
 }
 
 .research-scope .archive-description {
@@ -1831,6 +1793,17 @@
   flex-wrap: wrap;
 }
 
+.research-scope .detail-actions .primary-button,
+.research-scope .project-actions .text-link {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.research-scope .detail-actions .primary-button svg,
+.research-scope .project-actions .text-link svg {
+  flex: none;
+}
+
 .research-scope .detail-aside li a {
   display: inline-flex;
   min-height: 32px;
@@ -2036,14 +2009,6 @@
 
   .research-scope .site-header nav {
     gap: 0;
-  }
-
-  .research-scope .site-brand strong {
-    font-size: 1.1rem;
-  }
-
-  .research-scope .site-brand h1 {
-    font-size: 1.5rem;
   }
 
   .research-scope .archive-search {
@@ -2257,13 +2222,6 @@
   --mascot-filter: hue-rotate(159deg) saturate(0.75) brightness(1.35);
 }
 
-.research-scope .portfolio-link {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  color: var(--link-color);
-}
-
 .research-scope .research-carousel {
   position: relative;
   width: 100%;
@@ -2375,11 +2333,6 @@
   align-items: start;
   gap: var(--popup-space);
   margin: 0;
-}
-
-.research-popup .site-brand,
-.research-popup .portfolio-link {
-  display: none;
 }
 
 .research-popup .site-header nav {

@@ -17,7 +17,6 @@
   --section-gap: clamp(var(--space-16), 2.5svh, var(--space-20));
   --intro-gap: var(--space-20);
   --panel-padding: var(--space-20);
-  --card-padding: var(--space-16);
   --content-gap: var(--space-12);
   --metadata-gap: var(--space-6);
   --control-gap: var(--space-8);
@@ -49,7 +48,6 @@
   :root {
     --page-gutter: var(--space-20);
     --panel-padding: var(--space-16);
-    --card-padding: var(--space-12);
   }
 }
 

@@ -7,13 +7,9 @@ import ConferenceCarousel from "./ConferenceCarousel";
 import CopyLinkButton from "./CopyLinkButton";
 import SiteHeader from "./SiteHeader";
 import { archiveTagPath } from "@/lib/research/paths";
-import { effectiveArtifacts, type ProjectSummary, relatedProjects } from "@/lib/research/archive";
+import { primaryResource, type ProjectSummary, relatedProjects } from "@/lib/research/archive";
 import type { PhotoSet } from "@/lib/research/conferenceSlides";
-import {
-  artifactTypeLabel,
-  formatResearchDateRange,
-  type PublicProject,
-} from "@/lib/research/models";
+import { formatResearchDateRange, type PublicProject } from "@/lib/research/models";
 
 export default function ResearchProjectDetail({
   project,
@@ -29,7 +25,8 @@ export default function ResearchProjectDetail({
   archiveUrl: string;
 }) {
   const related = relatedProjects(summary, allSummaries);
-  const artifacts = effectiveArtifacts(project);
+  const primary = primaryResource(summary);
+  const artifacts = summary.artifacts.filter(({ url }) => url !== project.target);
   const date = formatResearchDateRange(project.startDate, project.endDate);
   const areas = summary.researchAreas;
   const methods = [...project.methods, ...project.technologies];
@@ -72,7 +69,7 @@ export default function ResearchProjectDetail({
               rel="noopener noreferrer"
               className="primary-button"
             >
-              Open {artifactTypeLabel(project.targetType)} <ArrowUpRight aria-hidden />
+              <span>{primary.title}</span> <ArrowUpRight aria-hidden />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <CopyLinkButton path={summary.detailUrl} />

@@ -8,6 +8,7 @@ import {
 } from "@/lib/research/archive";
 import { getDirectorySnapshot } from "@/lib/research/directory";
 import { parsePagination, toPublicProject } from "@/lib/research/models";
+import { publicResearchProjects } from "@/lib/research/public-portfolio";
 
 export async function GET(req: NextRequest) {
   try {
@@ -43,7 +44,8 @@ export async function GET(req: NextRequest) {
     if (!query && tags.length === 0 && !source && !year) {
       return jsonError("q, tag, source, or year is required", 400);
     }
-    const { projects } = await getDirectorySnapshot();
+    const snapshot = await getDirectorySnapshot();
+    const projects = publicResearchProjects(snapshot.projects);
     const parsed = parseArchiveState(searchParams);
     const bySlug = new Map(projects.map((project) => [project.slug, project]));
     const summaries = filterProjects(projects.map(toProjectSummary), {

@@ -7,7 +7,6 @@ import type {
   PublicProject,
 } from "./models";
 import {
-  artifactTypeLabel,
   formatResearchDate,
   normalizeResearchAreas,
   researchTimestamp,
@@ -107,21 +106,72 @@ export function archiveUrl(state: ArchiveState, current: string) {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-export function effectiveArtifacts(project: PublicProject): ProjectArtifact[] {
-  const artifacts = [...project.artifacts];
-  const urls = new Set(artifacts.flatMap((artifact) => (artifact.url ? [artifact.url] : [])));
-  if (!urls.has(project.target)) {
-    const type = resolveTargetType(project);
-    artifacts.unshift({
-      type,
-      title: `Open ${artifactTypeLabel(type)}`,
-      url: project.target,
-      date: null,
-      venue: null,
-      featured: true,
-    });
-    urls.add(project.target);
+const PORTFOLIO_RESOURCE_LABELS = new Map([
+  ["ai4all", "View AI4ALL research materials"],
+  ["biorsp-abstracts", "View abstract collection"],
+  ["biorsp-posters", "View poster collection"],
+  ["garcia", "View Garcia research materials"],
+  ["interferon-response-robustness", "View interferon study materials"],
+  ["mapexploc", "Watch project video"],
+  ["orcid-199324188", "Read ACM proceedings article"],
+  ["uchicago-bios10007", "View UChicago research materials"],
+]);
+
+const RESOURCE_ACTIONS: Record<ArtifactType, string> = {
+  publication: "Read publication",
+  preprint: "Read preprint",
+  poster: "View poster",
+  talk: "View talk",
+  presentation: "View presentation",
+  award: "View award",
+  code: "View source code",
+  dataset: "View dataset",
+  video: "Watch video",
+  file: "View project resource",
+  website: "Visit website",
+  other: "View project resource",
+};
+
+const GENERIC_RESOURCE_TITLE =
+  /^(?:(?:open|view|read|watch|visit) )?(?:file|pdf|publication|preprint|poster|talk|presentation|award|(?:source )?code|dataset|video|website|(?:project )?resource|link|other)$/i;
+
+export function primaryResource({
+  slug,
+  target,
+  targetType,
+  artifacts,
+}: Pick<PublicProject, "slug" | "target" | "targetType" | "artifacts">): ProjectArtifact {
+  const matching = artifacts.filter(({ url }) => url === target);
+  const named = matching.find(
+    ({ title }) => title.trim() && !GENERIC_RESOURCE_TITLE.test(title.trim()),
+  );
+  if (named) {
+    return named;
   }
+
+  const isPdf = targetType === "file" && /\.pdf$/i.test(target.split(/[?#]/, 1)[0]);
+  const title =
+    PORTFOLIO_RESOURCE_LABELS.get(slug) ?? (isPdf ? "View PDF" : RESOURCE_ACTIONS[targetType]);
+  return matching[0]
+    ? { ...matching[0], title }
+    : { type: targetType, title, url: target, date: null, venue: null, featured: true };
+}
+
+export function effectiveArtifacts(project: PublicProject): ProjectArtifact[] {
+  const primary = primaryResource(project);
+  const primaryIndex = project.artifacts.findIndex(({ url }) => url === project.target);
+  const artifacts = project.artifacts.filter(
+    ({ url }, index) => url !== project.target || index === primaryIndex,
+  );
+  if (primaryIndex === -1) {
+    artifacts.unshift(primary);
+  } else {
+    artifacts[primaryIndex] = {
+      ...primary,
+      featured: project.artifacts.some(({ url, featured }) => url === project.target && featured),
+    };
+  }
+  const urls = new Set(artifacts.flatMap((artifact) => (artifact.url ? [artifact.url] : [])));
   if (project.githubRepo && !urls.has(project.githubRepo)) {
     artifacts.push({
       type: "code",

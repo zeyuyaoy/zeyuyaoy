@@ -59,13 +59,7 @@ describe("archive interactions", () => {
         initialState={initialState}
       />,
     );
-    expect(within(container).getByRole("link", { name: "Research" })).toHaveAttribute(
-      "href",
-      "/?panel=research",
-    );
-    expect(
-      within(container).getByRole("heading", { level: 2, name: "Research" }),
-    ).toHaveTextContent("Research");
+    expect(within(container).getByRole("button", { name: "Open command palette" })).toBeVisible();
     expect(within(container).queryByRole("combobox", { name: "Sort by" })).not.toBeInTheDocument();
     fireEvent.keyDown(document, { key: "/" });
     const input = within(container).getByRole("searchbox");

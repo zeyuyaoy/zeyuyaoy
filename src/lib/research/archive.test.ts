@@ -49,14 +49,37 @@ function project(overrides: Partial<PublicProject> = {}): PublicProject {
 
 describe("archive query model", () => {
   it("uses resource types for generated actions without replacing authored output titles", () => {
-    const file = project({ target: "https://example.org/study.pdf", targetType: "file" });
-    expect(effectiveArtifacts(file)[0]).toMatchObject({ type: "file", title: "Open file" });
+    const file = project({
+      target: "https://example.org/study.pdf?download=0",
+      targetType: "file",
+    });
+    expect(effectiveArtifacts(file)[0]).toMatchObject({ type: "file", title: "View PDF" });
+    expect(effectiveArtifacts({ ...file, target: "https://example.org/file" })[0].title).toBe(
+      "View project resource",
+    );
+    expect(effectiveArtifacts(project())[0].title).toBe("Visit website");
     const authored = {
       ...file,
       artifacts: [{ ...file.artifacts[0], url: file.target, title: "Conference handout" }],
     };
     expect(effectiveArtifacts(authored)).toEqual(authored.artifacts);
     expect(toProjectSummary(file).targetType).toBe("file");
+  });
+
+  it("uses the portfolio default for a generic title and keeps distinct pages of a PDF", () => {
+    const target = "https://example.org/book.pdf#page=1";
+    const study = project({ slug: "biorsp-abstracts", target, targetType: "file" });
+    const generic = { ...study.artifacts[0], url: target, title: "Open file" };
+    const chapter = { ...generic, url: "https://example.org/book.pdf#page=2", title: "Chapter" };
+    const authored = { ...generic, title: "Collected conference abstracts", featured: false };
+    expect(effectiveArtifacts({ ...study, artifacts: [generic, chapter] })).toEqual([
+      { ...generic, title: "View abstract collection" },
+      chapter,
+    ]);
+    expect(effectiveArtifacts({ ...study, artifacts: [generic, chapter, authored] })).toEqual([
+      { ...authored, featured: true },
+      chapter,
+    ]);
   });
 
   it("parses repeated and comma-separated tags and serializes only non-default state", () => {

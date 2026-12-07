@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ArchiveState, filterProjects, type ProjectSummary } from "@/lib/research/archive";
 
 export default function FilterDrawer({
-  open,
   onClose,
   state,
   projects,
@@ -13,7 +12,6 @@ export default function FilterDrawer({
   onClear,
   returnFocusRef,
 }: {
-  open: boolean;
   onClose: () => void;
   state: ArchiveState;
   projects: ProjectSummary[];
@@ -39,18 +37,16 @@ export default function FilterDrawer({
       return;
     }
     const previousOverflow = document.body.style.overflow;
-    if (open && !dialog.open) {
+    if (!dialog.open) {
       previousFocus.current =
         returnFocusRef?.current ?? (document.activeElement as HTMLElement | null);
       dialog.showModal();
       document.body.style.overflow = "hidden";
-    } else if (!open && dialog.open) {
-      dialog.close();
     }
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [open, returnFocusRef]);
+  }, [returnFocusRef]);
   const tags = useMemo(
     () =>
       Array.from(new Set(projects.flatMap((project) => project.researchAreas)))

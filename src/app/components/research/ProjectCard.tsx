@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { ArrowRight, ExternalLink, FolderOpen } from "lucide-react";
 import React from "react";
-import type { ProjectSummary } from "@/lib/research/archive";
-import { artifactTypeLabel, formatResearchDateRange } from "@/lib/research/models";
+import { primaryResource, type ProjectSummary } from "@/lib/research/archive";
+import { formatResearchDateRange } from "@/lib/research/models";
 import ArtifactLink from "./ArtifactLink";
 import CopyLinkButton from "./CopyLinkButton";
 
@@ -105,7 +105,7 @@ export default function ProjectCard({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open {artifactTypeLabel(project.targetType)}
+              {primaryResource(project).title}
               <ExternalLink aria-hidden />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>

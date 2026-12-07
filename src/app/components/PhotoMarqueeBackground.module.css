@@ -18,7 +18,6 @@
 
 .row {
   --edge-fade: 8%;
-  --speed-factor: 0.9;
   --direction: normal;
   --delay: 0s;
   --light-opacity: 0.13;

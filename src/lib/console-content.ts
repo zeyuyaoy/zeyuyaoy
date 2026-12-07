@@ -19,7 +19,7 @@ export const consoleContent = {
   research: [
     ["Research portfolio", "https://zeyuyaoy.com/?panel=research"],
     ["Using computational tools", "https://zeyuyaoy.com/?panel=research&project=garcia"],
-    ["Building new tools", "https://zeyuyaoy.com/?panel=research&project=orcid-162573947"],
+    ["Building new tools", "https://zeyuyaoy.com/?panel=research&project=orcid-199324188"],
     [
       "Understanding biological systems",
       "https://zeyuyaoy.com/?panel=research&project=biorsp-posters",

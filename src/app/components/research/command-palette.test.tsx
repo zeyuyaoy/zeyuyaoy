@@ -40,14 +40,14 @@ describe("command palette", () => {
     ["Resume", "https://zeyuyaoy.com/resume"],
   ])("opens the configured %s destination", (label, url) => {
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
-    render(<CommandPalette open onClose={vi.fn()} projects={[]} />);
+    render(<CommandPalette onClose={vi.fn()} projects={[]} />);
     fireEvent.click(screen.getByRole("option", { name: label }));
     expect(open).toHaveBeenCalledWith(url, "_blank", "noopener,noreferrer");
     open.mockRestore();
   });
 
   it("navigates to the portfolio without opening a separate site", () => {
-    render(<CommandPalette open onClose={vi.fn()} projects={[]} />);
+    render(<CommandPalette onClose={vi.fn()} projects={[]} />);
     fireEvent.click(screen.getByRole("option", { name: "Portfolio" }));
     expect(window.location.pathname + window.location.search).toBe("/");
   });
@@ -58,7 +58,7 @@ describe("command palette", () => {
     document.body.append(trigger);
     trigger.focus();
     const close = vi.fn();
-    render(<CommandPalette open onClose={close} projects={[project]} />);
+    render(<CommandPalette onClose={close} projects={[project]} />);
     const input = await screen.findByRole("combobox", {
       name: "Search projects or run a command",
     });
@@ -78,7 +78,7 @@ describe("command palette", () => {
 
   it("can be dismissed with a touch control without choosing a command", () => {
     const close = vi.fn();
-    render(<CommandPalette open onClose={close} projects={[]} />);
+    render(<CommandPalette onClose={close} projects={[]} />);
     fireEvent.click(screen.getByRole("button", { name: "Close command palette" }));
     expect(close).toHaveBeenCalledOnce();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

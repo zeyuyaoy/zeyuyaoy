@@ -23,14 +23,12 @@ const EXTERNAL_LINKS = [
 ];
 
 export default function CommandPalette({
-  open,
   onClose,
   projects,
   onTagSelect,
   onClearFilters,
   returnFocusRef,
 }: {
-  open: boolean;
   onClose: () => void;
   projects: ProjectSummary[];
   onTagSelect?: (tag: string) => void;
@@ -137,20 +135,18 @@ export default function CommandPalette({
       return;
     }
     const previousOverflow = document.body.style.overflow;
-    if (open && !dialog.open) {
+    if (!dialog.open) {
       previousFocus.current =
         returnFocusRef?.current ?? (document.activeElement as HTMLElement | null);
       dialog.showModal();
       document.body.style.overflow = "hidden";
       window.setTimeout(() => inputRef.current?.focus(), 0);
-    } else if (!open && dialog.open) {
-      dialog.close();
     }
     return () => {
       document.body.style.overflow = previousOverflow;
       previousFocus.current?.focus();
     };
-  }, [open, returnFocusRef]);
+  }, [returnFocusRef]);
 
   const groups = ["Projects", "Filter by research area", "Actions", "External links"] as const;
   return (

@@ -182,9 +182,6 @@
 .actions:empty {
   display: none;
 }
-.actions :global(.portfolio-link) {
-  display: none;
-}
 .actions button {
   display: grid;
   place-items: center;

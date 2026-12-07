@@ -1,20 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProject, invalidateDirectoryCache } from "@/lib/research/directory";
 import { isValidSlug, normalizeSlug } from "@/lib/research/models";
+import { isBioRSPPreprint, publicResearchProject } from "@/lib/research/public-portfolio";
 import { getRedisClient, RedisUnavailableError } from "@/lib/research/redis";
 
 const PRIVATE_REDIRECT_HEADERS = { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" };
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const slug = normalizeSlug((await params).slug || "");
-  if (!slug || !isValidSlug(slug)) {
+  if (!isValidSlug(slug) || isBioRSPPreprint(slug)) {
     return new NextResponse("Not found", {
       status: 404,
       headers: PRIVATE_REDIRECT_HEADERS,
     });
   }
   try {
-    const project = await getProject(slug);
+    const record = await getProject(slug);
+    const project = record && publicResearchProject(record);
     if (!project) {
       return new NextResponse("Not found", {
         status: 404,
